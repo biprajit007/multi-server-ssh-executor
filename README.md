@@ -1,18 +1,51 @@
-# Multi-Server SSH Executor
+# multi-server-ssh-executor
 
-Concurrent SSH command runner with aggregated output.
+A Python CLI that reads a JSON host list and runs the same SSH command against all of them concurrently, printing grouped results per host.
 
-## Features
-- Runs one command across many hosts
-- Threaded concurrency
-- JSON inventory file
-- No heavy dependencies
+## Key features
 
-## Usage
+- Parallel execution with ThreadPoolExecutor
+- Supports optional per-host user field
+- Captures stdout, stderr, and exit code for each target
+
+## Project structure
+
+- `main.py` — Main concurrency and SSH execution logic
+- `requirements.txt` — Dependency file (empty; standard library only)
+
+## Requirements
+
+- Python 3.9+
+- ssh client available locally
+- Key-based or non-interactive auth because BatchMode is enabled
+
+## Setup
+
 ```bash
-cp hosts.json.example hosts.json
-python3 main.py hosts.json "hostname"
+git clone https://github.com/biprajit007/multi-server-ssh-executor.git
+cd multi-server-ssh-executor
 ```
 
-## Disclaimer
-Requires SSH connectivity and appropriate keys/permissions.
+## Usage
+
+### hosts.json
+
+```bash
+[{"host":"192.168.1.10","user":"ubuntu"},{"host":"192.168.1.11"}]
+```
+
+### Run a command
+
+```bash
+python3 main.py hosts.json "uname -a"
+```
+
+## Safety notes
+
+- BatchMode disables password prompts, which is good for automation but requires working SSH keys.
+- Running the same command on many hosts amplifies mistakes. Start with read-only commands.
+
+## Limitations / next improvements
+
+- No per-host port option, timeout setting, or retry logic
+- Output is plain text rather than JSON
